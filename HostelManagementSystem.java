@@ -6,6 +6,7 @@ public class HostelManagementSystem {
     private RoomArray rooms;
     private BookingQueue bookingQueue;
     private int nextBookingId;
+    private String currentStudentUsername;
 
     public HostelManagementSystem() {
         loginSystem = new LoginSystem();
@@ -36,9 +37,8 @@ public class HostelManagementSystem {
 
         while (true) {
             System.out.println("\n1. Student login / register");
-            System.out.println("2. Student logout");
-            System.out.println("3. Admin login");
-            System.out.println("4. Exit");
+            System.out.println("2. Admin login");
+            System.out.println("3. Exit");
             System.out.print("Choose an option: ");
 
             String choice = scanner.nextLine().trim();
@@ -50,24 +50,21 @@ public class HostelManagementSystem {
                     System.out.print("Enter name: ");
                     String name = scanner.nextLine().trim();
                     system.loginSystem.studentLogin(username, name);
+                    system.currentStudentUsername = username; 
+                    system.studentMenu(scanner);              
                     break;
 
                 case "2":
-                    System.out.print("Enter username to log out: ");
-                    system.loginSystem.studentLogout(scanner.nextLine().trim());
-                    break;
-
-                case "3":
                     System.out.print("Admin username: ");
                     String adminUser = scanner.nextLine().trim();
                     System.out.print("Admin password: ");
                     String adminPass = scanner.nextLine().trim();
                     if (system.loginSystem.adminLogin(adminUser, adminPass)) {
-                        system.adminMenu(scanner); // only reachable after success
+                        system.adminMenu(scanner); 
                     }
                     break;
 
-                case "4":
+                case "3":
                     System.out.println("Exiting. Goodbye.");
                     scanner.close();
                     return;
@@ -78,6 +75,43 @@ public class HostelManagementSystem {
         }
     }
 
+
+    private void studentMenu(Scanner scanner) {
+        while (true) {
+            System.out.println("\n--- Student menu (" + currentStudentUsername + ") ---");
+            System.out.println("1. Submit booking request");
+            System.out.println("2. Logout");
+            System.out.print("Choose an option: ");
+
+            String choice = scanner.nextLine().trim();
+
+            switch (choice) {
+                case "1":
+                    submitBookingRequest();
+                    break;
+
+                case "2":
+                    loginSystem.studentLogout(currentStudentUsername);
+                    currentStudentUsername = null; 
+                    return; 
+
+                default:
+                    System.out.println("Invalid option, try again.");
+            }
+        }
+    }
+
+
+    private void submitBookingRequest() {
+        if (currentStudentUsername == null) {
+            System.out.println("Please log in as a student first (option 1).");
+            return;
+        }
+        String name = loginSystem.getStudentName(currentStudentUsername);
+        bookingQueue.enqueueBooking(new BookingRequest(nextBookingId, currentStudentUsername, name));
+        System.out.println("Booking #" + nextBookingId + " submitted for " + name + " ('" + currentStudentUsername + "').");
+        nextBookingId++;
+    }
 
     private void adminMenu(Scanner scanner) {
         while (true) {
@@ -122,8 +156,6 @@ public class HostelManagementSystem {
             }
         }
     }
-
-
 
     private void residentMenu(Scanner scanner) {
         while (true) {
@@ -179,7 +211,6 @@ public class HostelManagementSystem {
             }
         }
     }
-
 
     private void roomMenu(Scanner scanner) {
         while (true) {
@@ -245,33 +276,24 @@ public class HostelManagementSystem {
     private void bookingMenu(Scanner scanner) {
         while (true) {
             System.out.println("\n--- Booking and waiting list ---");
-            System.out.println("1. Submit booking request");
-            System.out.println("2. Process next booking");
-            System.out.println("3. View booking queue");
-            System.out.println("4. Back");
+            System.out.println("1. Process next booking");
+            System.out.println("2. View booking queue");
+            System.out.println("3. Back");
             System.out.print("Choose an option: ");
 
             String choice = scanner.nextLine().trim();
 
             switch (choice) {
                 case "1":
-                    System.out.print("Resident ID submitting the request: ");
-                    String residentId = scanner.nextLine().trim();
-                    bookingQueue.enqueueBooking(new BookingRequest(nextBookingId, residentId));
-                    System.out.println("Booking #" + nextBookingId + " submitted for '" + residentId + "'.");
-                    nextBookingId++;
-                    break;
-
-                case "2":
                     processNextBooking();
                     break;
 
-                case "3":
+                case "2":
                     System.out.println("\n--- Pending bookings ---");
                     bookingQueue.displayQueue();
                     break;
 
-                case "4":
+                case "3":
                     return;
 
                 default:
@@ -301,11 +323,12 @@ public class HostelManagementSystem {
         if (resident != null) {
             resident.setRoomNumber(room.getRoomNumber());
         } else {
-            System.out.println("Note: no resident record found for '" + request.getResidentId() +
-                               "'; room allocated without an updated resident record.");
+            System.out.println("Note: no resident record found for " + request.getResidentName() +
+                               " ('" + request.getResidentId() + "'); room allocated without an updated resident record.");
         }
 
         System.out.println("Booking #" + request.getBookingId() + " -> allocated Room " +
-                           room.getRoomNumber() + " to '" + request.getResidentId() + "'.");
+                           room.getRoomNumber() + " to " + request.getResidentName() +
+                           " ('" + request.getResidentId() + "').");
     }
 }
