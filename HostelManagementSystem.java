@@ -1,4 +1,6 @@
+import java.util.List;
 import java.util.Scanner;
+
 public class HostelManagementSystem {
 
     private LoginSystem loginSystem;
@@ -6,7 +8,7 @@ public class HostelManagementSystem {
     private RoomArray rooms;
     private BookingQueue bookingQueue;
     private int nextBookingId;
-    private String currentStudentUsername;
+    private String currentStudentUsername; // tracks who is currently logged in as a student
 
     public HostelManagementSystem() {
         loginSystem = new LoginSystem();
@@ -18,7 +20,6 @@ public class HostelManagementSystem {
         setupSampleRooms();
     }
 
-
     private void setupSampleRooms() {
         rooms.addRoom(new Room(101, "A", 2));
         rooms.addRoom(new Room(102, "A", 2));
@@ -27,7 +28,6 @@ public class HostelManagementSystem {
         rooms.addRoom(new Room(202, "B", 2));
         rooms.addRoom(new Room(203, "B", 3));
     }
-
 
     public static void main(String[] args) {
         HostelManagementSystem system = new HostelManagementSystem();
@@ -50,8 +50,8 @@ public class HostelManagementSystem {
                     System.out.print("Enter name: ");
                     String name = scanner.nextLine().trim();
                     system.loginSystem.studentLogin(username, name);
-                    system.currentStudentUsername = username; 
-                    system.studentMenu(scanner);              
+                    system.currentStudentUsername = username;
+                    system.studentMenu(scanner);
                     break;
 
                 case "2":
@@ -60,7 +60,7 @@ public class HostelManagementSystem {
                     System.out.print("Admin password: ");
                     String adminPass = scanner.nextLine().trim();
                     if (system.loginSystem.adminLogin(adminUser, adminPass)) {
-                        system.adminMenu(scanner); 
+                        system.adminMenu(scanner);
                     }
                     break;
 
@@ -92,15 +92,14 @@ public class HostelManagementSystem {
 
                 case "2":
                     loginSystem.studentLogout(currentStudentUsername);
-                    currentStudentUsername = null; 
-                    return; 
+                    currentStudentUsername = null;
+                    return;
 
                 default:
                     System.out.println("Invalid option, try again.");
             }
         }
     }
-
 
     private void submitBookingRequest() {
         if (currentStudentUsername == null) {
@@ -173,16 +172,28 @@ public class HostelManagementSystem {
                 case "1":
                     System.out.print("Resident ID (username): ");
                     String id = scanner.nextLine().trim();
-                    if (!loginSystem.isRegisteredStudent(id)) {
-                        System.out.println("Note: '" + id + "' is not a registered student login, adding anyway.");
+
+                    String residentName;
+                    if (loginSystem.isRegisteredStudent(id)) {
+                        residentName = loginSystem.getStudentName(id);
+                        System.out.println("Registered student found: " + residentName);
+                    } else {
+                        System.out.print("Note: '" + id + "' is not a registered student login, " +
+                                         "do you want to add this student manually? (yes/no): ");
+                        String answer = scanner.nextLine().trim().toLowerCase();
+                        if (!answer.equals("yes") && !answer.equals("y")) {
+                            System.out.println("Cancelled.");
+                            break;
+                        }
+                        System.out.print("Name: ");
+                        residentName = scanner.nextLine().trim();
                     }
-                    System.out.print("Name: ");
-                    String name = scanner.nextLine().trim();
+
                     System.out.print("Contact: ");
                     String contact = scanner.nextLine().trim();
-                    System.out.print("Check-in date (e.g. 2026-07-28): ");
-                    String checkInDate = scanner.nextLine().trim();
-                    residents.addResident(new Resident(id, name, contact, checkInDate));
+                    System.out.print("Check-out date (e.g. 2026-12-15): ");
+                    String checkOutDate = scanner.nextLine().trim();
+                    residents.addResident(new Resident(id, residentName, contact, checkOutDate));
                     System.out.println("Resident added.");
                     break;
 
@@ -212,6 +223,7 @@ public class HostelManagementSystem {
         }
     }
 
+
     private void roomMenu(Scanner scanner) {
         while (true) {
             System.out.println("\n--- Room allocation ---");
@@ -228,14 +240,20 @@ public class HostelManagementSystem {
             switch (choice) {
                 case "1":
                     System.out.println("\n--- All rooms ---");
-                    rooms.displayAllRooms();
+                    for (int i = 0; i < rooms.size(); i++) {
+                        printRoomWithOccupants(rooms.getRoomAt(i));
+                    }
                     break;
 
                 case "2":
                     System.out.print("Enter room number: ");
                     int roomNo = Integer.parseInt(scanner.nextLine().trim());
                     Room room = rooms.findRoomByNumber(roomNo);
-                    System.out.println(room != null ? room : "Room not found.");
+                    if (room != null) {
+                        printRoomWithOccupants(room);
+                    } else {
+                        System.out.println("Room not found.");
+                    }
                     break;
 
                 case "3":
@@ -273,6 +291,18 @@ public class HostelManagementSystem {
     }
 
 
+    private void printRoomWithOccupants(Room room) {
+        System.out.println(room);
+        List<Resident> occupants = residents.findResidentsByRoom(room.getRoomNumber());
+        if (occupants.isEmpty()) {
+            System.out.println("    No residents currently assigned.");
+        } else {
+            for (Resident r : occupants) {
+                System.out.println("    - " + r.getResidentId() + " (check-out: " + r.getCheckOutDate() + ")");
+            }
+        }
+    }
+
     private void bookingMenu(Scanner scanner) {
         while (true) {
             System.out.println("\n--- Booking and waiting list ---");
@@ -301,7 +331,6 @@ public class HostelManagementSystem {
             }
         }
     }
-
 
     private void processNextBooking() {
         if (bookingQueue.isEmpty()) {

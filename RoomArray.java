@@ -1,0 +1,65 @@
+public class RoomArray {
+
+    private Room[] rooms;
+    private int count;
+
+    public RoomArray(int capacity) {
+        rooms = new Room[capacity];
+        count = 0;
+    }
+
+    public boolean addRoom(Room room) {
+        if (count >= rooms.length) {
+            return false;
+        }
+        rooms[count] = room;
+        count++;
+        return true;
+    }
+
+    public Room findRoomByNumber(int roomNumber) {
+        for (int i = 0; i < count; i++) {
+            if (rooms[i].getRoomNumber() == roomNumber) {
+                return rooms[i];
+            }
+        }
+        return null;
+    }
+
+    public Room findAvailableRoom() {
+        for (int i = 0; i < count; i++) {
+            if (rooms[i].isAvailable()) {
+                return rooms[i];
+            }
+        }
+        return null;
+    }
+
+    public boolean allocateRoom(int roomNumber) {
+        Room room = findRoomByNumber(roomNumber);
+        return room != null && room.addOccupant();
+    }
+
+    public boolean releaseRoom(int roomNumber) {
+        Room room = findRoomByNumber(roomNumber);
+        return room != null && room.removeOccupant();
+    }
+
+    public void displayAllRooms() {
+        if (count == 0) {
+            System.out.println("No rooms configured yet.");
+            return;
+        }
+        for (int i = 0; i < count; i++) {
+            System.out.println(rooms[i]);
+        }
+    }
+
+    public Room getRoomAt(int index) {
+        return rooms[index];
+    }
+
+    public int size() {
+        return count;
+    }
+}
