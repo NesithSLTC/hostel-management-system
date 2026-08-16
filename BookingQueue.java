@@ -1,5 +1,10 @@
-import java.util.NoSuchElementException;
-
+/**
+ * BookingQueue.java
+ *
+ * FIFO queue of pending booking requests. UPDATED: now stores full
+ * BookingRequest objects (instead of a raw bookingId + residentId pair)
+ * so BookingRequest.java is actually wired into the booking flow.
+ */
 public class BookingQueue {
 
     private static class Node {
@@ -11,8 +16,7 @@ public class BookingQueue {
         }
     }
 
-    private Node front;
-    private Node rear;
+    private Node front, rear;
     private int size;
 
     public BookingQueue() {
@@ -24,8 +28,7 @@ public class BookingQueue {
     public void enqueueBooking(BookingRequest request) {
         Node newNode = new Node(request);
         if (rear == null) {
-            front = newNode;
-            rear = newNode;
+            front = rear = newNode;
         } else {
             rear.next = newNode;
             rear = newNode;
@@ -34,26 +37,13 @@ public class BookingQueue {
     }
 
     public BookingRequest dequeueBooking() {
-        if (front == null) {
-            throw new NoSuchElementException("Booking queue is empty.");
-        }
-        BookingRequest data = front.data;
+        if (front == null) return null;
+        BookingRequest request = front.data;
         front = front.next;
-        if (front == null) {
-            rear = null;
-        }
+        if (front == null) rear = null;
         size--;
-        return data;
+        return request;
     }
-
-
-    public BookingRequest peek() {
-        if (front == null) {
-            throw new NoSuchElementException("Booking queue is empty.");
-        }
-        return front.data;
-    }
-
 
     public void displayQueue() {
         Node current = front;
@@ -65,10 +55,6 @@ public class BookingQueue {
             System.out.println(current.data);
             current = current.next;
         }
-    }
-
-    public boolean isEmpty() {
-        return front == null;
     }
 
     public int size() {
