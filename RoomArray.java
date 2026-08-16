@@ -1,36 +1,25 @@
 public class RoomArray {
-
     private Room[] rooms;
     private int count;
 
-    public RoomArray(int capacity) {
-        rooms = new Room[capacity];
-        count = 0;
-    }
+    public RoomArray(int capacity) { rooms = new Room[capacity]; count = 0; }
 
     public boolean addRoom(Room room) {
-        if (count >= rooms.length) {
-            return false;
-        }
-        rooms[count] = room;
-        count++;
+        if (count >= rooms.length) return false;
+        rooms[count++] = room;
         return true;
     }
 
     public Room findRoomByNumber(int roomNumber) {
         for (int i = 0; i < count; i++) {
-            if (rooms[i].getRoomNumber() == roomNumber) {
-                return rooms[i];
-            }
+            if (rooms[i].getRoomNumber() == roomNumber) return rooms[i];
         }
         return null;
     }
 
     public Room findAvailableRoom() {
         for (int i = 0; i < count; i++) {
-            if (rooms[i].isAvailable()) {
-                return rooms[i];
-            }
+            if (rooms[i].isAvailable()) return rooms[i];
         }
         return null;
     }
@@ -46,20 +35,50 @@ public class RoomArray {
     }
 
     public void displayAllRooms() {
-        if (count == 0) {
-            System.out.println("No rooms configured yet.");
-            return;
-        }
-        for (int i = 0; i < count; i++) {
-            System.out.println(rooms[i]);
+        if (count == 0) { System.out.println("No rooms configured yet."); return; }
+        for (int i = 0; i < count; i++) System.out.println(rooms[i]);
+    }
+
+    public Room getRoomAt(int index) { return rooms[index]; }
+    public int size() { return count; }
+
+
+
+    public void sortByRoomNumber() {
+        for (int i = 1; i < count; i++) {
+            Room key = rooms[i];
+            int j = i - 1;
+            while (j >= 0 && rooms[j].getRoomNumber() > key.getRoomNumber()) {
+                rooms[j + 1] = rooms[j];
+                j--;
+            }
+            rooms[j + 1] = key;
         }
     }
 
-    public Room getRoomAt(int index) {
-        return rooms[index];
+
+    public void sortByCapacity() {
+        for (int i = 1; i < count; i++) {
+            Room key = rooms[i];
+            int j = i - 1;
+            while (j >= 0 && rooms[j].getCapacity() < key.getCapacity()) {
+                rooms[j + 1] = rooms[j];
+                j--;
+            }
+            rooms[j + 1] = key;
+        }
     }
 
-    public int size() {
-        return count;
+
+    public void sortByOccupancy() {
+        for (int i = 1; i < count; i++) {
+            Room key = rooms[i];
+            int j = i - 1;
+            while (j >= 0 && rooms[j].getOccupantsCount() > key.getOccupantsCount()) {
+                rooms[j + 1] = rooms[j];
+                j--;
+            }
+            rooms[j + 1] = key;
+        }
     }
 }

@@ -1,4 +1,3 @@
-
 public class BookingRequest {
     private int bookingId;
     private String residentId;

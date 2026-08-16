@@ -1,7 +1,7 @@
 public class AdminAuth {
 
-    private static final String ADMIN_USERNAME = "admin";
-    private static final String ADMIN_PASSWORD = "admin123";
+    private static final String ADMIN_USERNAME = "adminNesith";
+    private static final String ADMIN_PASSWORD = "superadmin2002";
 
 
     public static boolean validate(String username, String password) {
